@@ -1,0 +1,48 @@
+============================================================
+VIDEO RENDER v3 - synced to actual narration timings
+============================================================
+Audio: narration_neural.mp3
+Exact duration: 11:30
+Section starts (s): [0.0, 27.4, 120.5, 222.0, 390.2, 516.2, 581.8, 634.4]
+FPS: 15 | Scenes: 9
+
+  Scene 1: Hook (411 frames)
+  Scene 2: Specs (1395 frames)
+    Written: 456 frames
+    Written: 906 frames
+    Written: 1356 frames
+    Written: 1806 frames
+  Scene 3: Benchmark (1523 frames)
+    Written: 2262 frames
+    Written: 2712 frames
+    Written: 3162 frames
+  Scene 4: Fingerprint (2522 frames)
+    Written: 3618 frames
+    Written: 4068 frames
+    Written: 4518 frames
+    Written: 4968 frames
+    Written: 5418 frames
+    Written: 5868 frames
+  Scene 5: Geopolitics (1285 frames)
+    Written: 6324 frames
+    Written: 6774 frames
+  Scene 6: Risks (604 frames)
+    Written: 7230 frames
+    Written: 7680 frames
+  Scene 7: Limitations (984 frames)
+    Written: 8136 frames
+    Written: 8586 frames
+  Scene 8: WhatsNext (788 frames)
+    Written: 9042 frames
+    Written: 9492 frames
+  Scene 9: Ending (837 frames)
+    Written: 9948 frames
+
+Total frames: 10397
+Adding audio...
+Audio added!
+
+============================================================
+File: C:\Users\Windows 11\YouTube Agent\video_output\final_video_v3.mp4
+Size: 15.0 MB | Video duration: 693.1s | Audio duration: 690.2s
+============================================================

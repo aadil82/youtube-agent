@@ -1,0 +1,38 @@
+# Sensitive credentials - NEVER commit
+client_secret.json
+token.json
+upload_history.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+.venv/
+
+# Generated video files (large)
+*.mp4
+*.mp3
+*.wav
+*.avi
+*.mov
+
+# Generated images (large)
+*.jpg
+*.png
+!youtube_upload/client_secret.template.json
+
+# Temp files
+temp_*/
+*.log
+upload_log.txt
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,105 @@
+If you're preparing for a GenAI interview in 2026, here's the uncomfortable truth: 90 percent of all questions come from the same eight topics. Transformers. RAG. Fine-tuning. Agents. Evaluation. Prompt engineering. System design. And alignment.
+
+I've compiled the questions that actually get asked — not the theoretical ones, but the ones interviewers use to separate people who've built things from people who've only read about them. And for every concept, I'm going to show you the architecture diagram so you can explain it visually in your interview.
+
+Let's start with the foundation everything else builds on.
+
+What is the Transformer architecture and why does it matter? Here's the diagram you should draw on the whiteboard. The Transformer has two main parts: an encoder and a decoder. The encoder reads the input — it takes tokens, adds positional information so the model knows word order, then passes them through layers of multi-head self-attention and feed-forward networks.
+
+Self-attention is the key innovation. For every token, it computes three vectors: a Query, a Key, and a Value. The Query asks "what am I looking for?" The Key says "what do I contain?" The Value says "what information do I pass along?" The attention score is the dot product of Query and Key, scaled by the square root of the dimension, passed through softmax, then multiplied by Value.
+
+In practice, modern LLMs like GPT and Claude use only the decoder side — they're decoder-only transformers. They process tokens left to right, and they use something called causal masking to prevent attending to future tokens. This is why they generate text sequentially — one token at a time.
+
+The visual flow is: Input tokens, then Token embedding plus Positional encoding, then Multi-head self-attention, then Add and Norm, then Feed-forward network, then Add and Norm, then Output logits, then Softmax, then Next token probability distribution.
+
+Interview tip: When you draw this, label the Query, Key, Value matrices and explain why scaling by sqrt(d_k) prevents gradient vanishing. That detail separates you from 90 percent of candidates.
+
+What's the difference between a base model and an instruction-tuned model? A base model — like LLaMA or Mistral — is trained purely on next-token prediction over massive text corpora. It can complete sentences and predict what comes next, but it won't follow your instructions. Ask it to "explain quantum computing" and it might respond with a list of related text it's seen, not an actual explanation.
+
+An instruction-tuned model goes through a second training phase. First, supervised fine-tuning on instruction-response pairs teaches it the format. Then reinforcement learning from human feedback — or RLHF — aligns its outputs with human preferences. The result is a model that understands and follows instructions.
+
+The key insight for interviews: base models are better for some tasks — like continued pre-training or classification — where you don't want the model's behavior constrained by instruction tuning.
+
+This is the question that gets asked in almost every GenAI interview. Explain a RAG pipeline end to end. RAG stands for Retrieval-Augmented Generation. The core idea: instead of relying solely on the model's training data, you retrieve relevant documents at query time and inject them into the prompt.
+
+Step one: Document ingestion. You take your knowledge base — PDFs, databases, websites — and chunk them into smaller pieces. Chunking strategy matters. Fixed-size chunks are simple but can break mid-sentence. Semantic chunks use sentence boundaries. Recursive chunks try both.
+
+Step two: Embedding. Each chunk gets converted into a vector — a list of numbers — using an embedding model like OpenAI's text-embedding-3 or Cohere's embed-v3. Similar content produces similar vectors.
+
+Step three: Storage. These vectors go into a vector database — Pinecone, Weaviate, Milvus, or even pgvector. The database indexes them for fast similarity search.
+
+Step four: Query processing. When a user asks a question, you embed the query the same way, then search the vector database for the most similar chunks. This is the retrieval step.
+
+Step five: Reranking. Optional but powerful. A reranker model takes the top results and rescores them based on relevance to the specific query.
+
+Step six: Generation. You take the top-k retrieved chunks, inject them into the LLM's prompt as context, and let the model generate a grounded response.
+
+Interview tip: Mention hybrid search — combining dense vector retrieval with sparse BM25 keyword search. This catches cases where semantic similarity misses exact terms. It's the current best practice for production RAG systems.
+
+When should you use RAG versus fine-tuning? This is the second most common GenAI interview question. The answer is nuanced. Use RAG when your knowledge changes frequently and needs to be updatable. When you need auditability — showing exactly which documents informed an answer. When you're working with structured data that's too large to fit in training. When you need to reduce hallucination by grounding responses in retrieved facts.
+
+Use fine-tuning when you need to change the model's behavior, not just its knowledge. When you need a specific output format or style. When the model needs to learn domain-specific reasoning patterns. When latency matters and you can't afford retrieval overhead.
+
+In practice, the best systems use both. Fine-tune the model for style and reasoning, then add RAG for up-to-date knowledge. This is called parameterized knowledge plus retrieved knowledge.
+
+Explain LoRA and why it's used for fine-tuning. LoRA stands for Low-Rank Adaptation. The key insight: when you fine-tune a large model, the weight updates have low intrinsic rank. You don't need to update all billions of parameters.
+
+Instead, LoRA freezes the original model weights and injects small trainable matrices — called adapters — into each attention layer. For a model with weight matrix W of shape d-by-d, LoRA adds two small matrices A and B where A is d-by-r and B is r-by-d, and r is much smaller than d — typically 8, 16, or 64.
+
+The forward pass becomes: output equals Wx plus BAx, where only A and B are trained. This means you're training less than one percent of the total parameters while achieving comparable performance to full fine-tuning.
+
+QLoRA takes this further by quantizing the base model to 4-bit precision before adding the LoRA adapters. This allows fine-tuning a 65 billion parameter model on a single 48-gigabyte GPU.
+
+What is an AI agent and how does it differ from a simple LLM call? An AI agent is an LLM-powered system that can reason, plan, and take actions in a loop. The key difference from a simple API call: an agent observes the environment, decides what to do, executes an action, observes the result, and repeats.
+
+The core loop is called ReAct — Reasoning and Acting. The LLM generates a thought, decides on an action, executes it, observes the result, and continues until it has enough information to answer.
+
+Key components of an agent: Memory — Short-term conversation context and long-term vector store for past interactions. Tools — Functions the agent can call: web search, code execution, API calls, database queries. Planning — Breaking complex tasks into subtasks, sometimes using chain-of-thought reasoning. Guardrails — Validation layers that check outputs before execution to prevent harmful actions.
+
+Multi-agent systems take this further: multiple specialized agents collaborate. A researcher agent gathers information, a coder agent writes code, a reviewer agent checks quality. They communicate through shared memory or message passing.
+
+What prompt engineering techniques do you use in production? Five techniques that actually matter.
+
+Chain-of-Thought prompting: Ask the model to show its reasoning step by step. This improves accuracy on complex reasoning tasks by 20 to 40 percent.
+
+Few-shot learning: Include 2 to 5 examples in your prompt that demonstrate the desired output format. This is more reliable than zero-shot for structured outputs.
+
+System prompts: Set the model's behavior, role, and constraints at the beginning. This persists across the conversation and is more reliable than repeating instructions.
+
+Structured output: Use JSON schemas or function calling to constrain the model's output format. This eliminates parsing errors in production systems.
+
+Prompt chaining: Break complex tasks into a pipeline of simpler prompts. One prompt extracts information, another summarizes, another validates. This is more reliable than one massive prompt.
+
+How do you evaluate LLM outputs in production? This is where most candidates fail. Evaluation is the hardest part of GenAI engineering.
+
+Three layers of evaluation. Layer 1: Automated metrics. BLEU and ROUGE for text similarity. Task-specific metrics like accuracy for classification and pass rate for code generation. These are fast but shallow.
+
+Layer 2: LLM-as-judge. Use a stronger model to evaluate outputs from your production model. Compare against reference answers, check for hallucination, verify format compliance.
+
+Layer 3: Human evaluation. The gold standard but doesn't scale. Use it for edge cases, safety-critical decisions, and calibrating your automated metrics.
+
+For guardrails in production: Input validation — check for prompt injection, PII, policy violations. Output validation — check for hallucination, format compliance, harmful content. Sandboxing — limit what the model can access and do.
+
+Design a GenAI system for a customer support chatbot. This is the system design question. Frontend: Chat interface, API Gateway, Load Balancer.
+
+Backend services: Session Manager maintains conversation state. RAG Service retrieves relevant knowledge. Agent Service decides when to take actions like looking up orders. Response Generator produces the final answer.
+
+Data layer: Vector Database for company knowledge base. Conversation Store for chat history. Analytics tracks metrics.
+
+Key design decisions to discuss: Streaming responses for better UX. Caching frequent queries to reduce latency and cost. Fallback to human agent when confidence is low. A/B testing different models and prompts. Monitoring hallucination rate, response time, and user satisfaction.
+
+How do you ensure your GenAI system is safe and aligned? Three key techniques.
+
+RLHF — Reinforcement Learning from Human Feedback. Train a reward model on human preferences, then use it to fine-tune the LLM.
+
+Constitutional AI — Instead of human feedback, use a set of principles to guide the model. The model critiques and revises its own outputs based on these principles.
+
+Red teaming — Adversarial testing where you deliberately try to break the system. Prompt injection attacks, jailbreak attempts, edge cases.
+
+Those are the ten questions that cover 90 percent of GenAI interviews. Transformers. RAG. Fine-tuning. Agents. Evaluation. System design. And safety.
+
+The key to answering well isn't memorizing definitions. It's understanding the architecture — knowing how the pieces connect and why each design choice matters. Draw the diagrams. Explain the flow. Show that you've built things, not just read about them.
+
+Good luck with your interview. If this helped, subscribe — I'll be covering more advanced topics like multi-agent orchestration and production deployment in future videos.
+
+I'll see you in the next one.

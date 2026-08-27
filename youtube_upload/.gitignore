@@ -1,0 +1,14 @@
+# Sensitive credentials - NEVER commit these
+client_secret.json
+token.json
+upload_history.json
+
+# Python
+__pycache__/
+*.pyc
+.env
+
+# Generated files
+*.mp3
+*.vtt
+narration_text.txt

@@ -1,0 +1,57 @@
+============================================================
+NEURAL TTS - Natural Voice Generation
+Voice: en-US-AndrewMultilingualNeural
+============================================================
+Text: 13331 chars, ~2114 words
+Saved narration text: C:\Users\Windows 11\YouTube Agent\video_output\narration_text.txt
+Chunks: 30 (max 500 chars each)
+
+  [1/30] 480 chars... OK
+  [2/30] 466 chars... OK
+  [3/30] 474 chars... OK
+  [4/30] 500 chars... OK
+  [5/30] 384 chars... OK
+  [6/30] 499 chars... OK
+  [7/30] 331 chars... OK
+  [8/30] 452 chars... OK
+  [9/30] 464 chars... OK
+  [10/30] 480 chars... OK
+  [11/30] 438 chars... OK
+  [12/30] 483 chars... OK
+  [13/30] 460 chars... OK
+  [14/30] 485 chars... OK
+  [15/30] 277 chars... OK
+  [16/30] 435 chars... OK
+  [17/30] 415 chars... OK
+  [18/30] 447 chars... OK
+  [19/30] 479 chars... OK
+  [20/30] 497 chars... OK
+  [21/30] 364 chars... OK
+  [22/30] 409 chars... OK
+  [23/30] 401 chars... OK
+  [24/30] 474 chars... OK
+  [25/30] 475 chars... OK
+  [26/30] 497 chars... OK
+  [27/30] 454 chars... OK
+  [28/30] 373 chars... OK
+  [29/30] 456 chars... OK
+  [30/30] 453 chars... OK
+
+Combining 30 chunks...
+Traceback (most recent call last):
+  File "C:\Users\Windows 11\YouTube Agent\youtube_upload\generate_narration_neural.py", line 126, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\Windows 11\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 204, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Users\Windows 11\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Windows 11\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Windows 11\YouTube Agent\youtube_upload\generate_narration_neural.py", line 112, in main
+    os.rmdir(str(temp_dir))
+    ~~~~~~~~^^^^^^^^^^^^^^^
+OSError: [WinError 145] The directory is not empty: 'C:\\Users\\Windows 11\\YouTube Agent\\video_output\\temp_audio'

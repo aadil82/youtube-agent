@@ -1,0 +1,48 @@
+============================================================
+NEURAL TTS - Natural Voice Generation
+Voice: en-US-AndrewMultilingualNeural
+============================================================
+Text: 13331 chars, ~2114 words
+Saved narration text: C:\Users\Windows 11\YouTube Agent\video_output\narration_text.txt
+Chunks: 30 (max 500 chars each)
+
+  [1/30] 480 chars... OK
+  [2/30] 466 chars... OK
+  [3/30] 474 chars... OK
+  [4/30] 500 chars... OK
+  [5/30] 384 chars... OK
+  [6/30] 499 chars... OK
+  [7/30] 331 chars... OK
+  [8/30] 452 chars... OK
+  [9/30] 464 chars... OK
+  [10/30] 480 chars... OK
+  [11/30] 438 chars... OK
+  [12/30] 483 chars... OK
+  [13/30] 460 chars... OK
+  [14/30] 485 chars... OK
+  [15/30] 277 chars... OK
+  [16/30] 435 chars... OK
+  [17/30] 415 chars... OK
+  [18/30] 447 chars... OK
+  [19/30] 479 chars... OK
+  [20/30] 497 chars... OK
+  [21/30] 364 chars... OK
+  [22/30] 409 chars... OK
+  [23/30] 401 chars... OK
+  [24/30] 474 chars... OK
+  [25/30] 475 chars... OK
+  [26/30] 497 chars... OK
+  [27/30] 454 chars... OK
+  [28/30] 373 chars... OK
+  [29/30] 456 chars... OK
+  [30/30] 453 chars... OK
+
+Combining 30 chunks...
+
+============================================================
+SUCCESS! Neural voice narration generated.
+  File: C:\Users\Windows 11\YouTube Agent\video_output\narration_neural.mp3
+  Size: 4.0 MB
+  Voice: en-US-AndrewMultilingualNeural (Microsoft Neural)
+  Quality: Natural, human-like, conversational
+============================================================
