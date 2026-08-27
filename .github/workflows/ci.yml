@@ -1,0 +1,323 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ===========================
+  # Job 1: Code Quality & Lint
+  # ===========================
+  lint:
+    name: 🔍 Code Quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8 black isort
+          pip install -r youtube_upload/requirements.txt
+
+      - name: Check code formatting (Black)
+        run: |
+          black --check youtube_upload/*.py || echo "⚠️ Run 'black youtube_upload/' to fix formatting"
+
+      - name: Check import order (isort)
+        run: |
+          isort --check-only youtube_upload/*.py || echo "⚠️ Run 'isort youtube_upload/' to fix imports"
+
+      - name: Lint with flake8
+        run: |
+          flake8 youtube_upload/*.py --max-line-length=120 --ignore=E501,W503,E203 || true
+
+  # ===========================
+  # Job 2: Script Validation
+  # ===========================
+  validate:
+    name: ✅ Validate Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r youtube_upload/requirements.txt
+
+      - name: Validate Python syntax
+        run: |
+          echo "Checking Python syntax..."
+          errors=0
+          for file in youtube_upload/*.py; do
+            if ! python -m py_compile "$file" 2>/dev/null; then
+              echo "❌ Syntax error: $file"
+              errors=$((errors + 1))
+            else
+              echo "✅ $file"
+            fi
+          done
+          if [ $errors -gt 0 ]; then
+            echo "❌ $errors file(s) have syntax errors"
+            exit 1
+          fi
+          echo "✅ All scripts have valid syntax"
+
+      - name: Check required imports
+        run: |
+          echo "Checking imports..."
+          python -c "
+          import sys
+          errors = []
+          try:
+              import edge_tts
+              print('✅ edge-tts')
+          except ImportError:
+              errors.append('edge-tts')
+              print('❌ edge-tts')
+          try:
+              from PIL import Image
+              print('✅ Pillow')
+          except ImportError:
+              errors.append('Pillow')
+              print('❌ Pillow')
+          try:
+              import numpy
+              print('✅ numpy')
+          except ImportError:
+              errors.append('numpy')
+              print('❌ numpy')
+          try:
+              import imageio
+              print('✅ imageio')
+          except ImportError:
+              errors.append('imageio')
+              print('❌ imageio')
+          if errors:
+              print(f'Missing: {errors}')
+              sys.exit(1)
+          "
+
+      - name: Validate script structure
+        run: |
+          echo "Checking script files exist..."
+          required_files=(
+            "youtube_upload/create_video_genai_final.py"
+            "youtube_upload/generate_narration_genai.py"
+            "youtube_upload/generate_thumbnail_genai.py"
+            "youtube_upload/compute_chapter_timings.py"
+            "youtube_upload/upload_video.py"
+          )
+          for file in "${required_files[@]}"; do
+            if [ -f "$file" ]; then
+              echo "✅ $file"
+            else
+              echo "❌ Missing: $file"
+              exit 1
+            fi
+          done
+          echo "✅ All required files present"
+
+  # ===========================
+  # Job 3: Test Thumbnail Generation
+  # ===========================
+  thumbnail:
+    name: 🖼️ Generate Thumbnail
+    runs-on: ubuntu-latest
+    needs: [validate]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install Pillow
+
+      - name: Generate thumbnail
+        run: |
+          cd youtube_upload
+          python generate_thumbnail_genai.py
+
+      - name: Upload thumbnail artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: thumbnail-genai
+          path: video_output/thumbnail_genai_interview.png
+          retention-days: 30
+
+  # ===========================
+  # Job 4: Test Script Render (Dry Run)
+  # ===========================
+  dry-run:
+    name: 🧪 Dry Run Renderer
+    runs-on: ubuntu-latest
+    needs: [validate]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r youtube_upload/requirements.txt
+
+      - name: Test renderer imports
+        run: |
+          cd youtube_upload
+          python -c "
+          from create_video_genai_final import scene_hook, scene_transformer, new_frame
+          from generate_narration_genai import generate_chunk
+          from compute_chapter_timings import mp3_duration
+          print('✅ All renderer functions importable')
+          # Test frame generation
+          arr = scene_hook(0, 100)
+          print(f'✅ Frame generated: {arr.shape}')
+          "
+
+  # ===========================
+  # Job 5: Documentation Check
+  # ===========================
+  docs:
+    name: 📝 Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check README exists
+        run: |
+          if [ -f "README.md" ]; then
+            echo "✅ README.md exists"
+            wc -l README.md
+          else
+            echo "❌ README.md missing"
+            exit 1
+          fi
+
+      - name: Check for broken links in README
+        run: |
+          echo "Checking markdown links..."
+          grep -oP '\[.*?\]\((.*?)\)' README.md | while read -r line; do
+            url=$(echo "$line" | grep -oP '\((.*?)\)' | tr -d '()')
+            if [[ "$url" == http* ]]; then
+              status=$(curl -s -o /dev/null -w "%{http_code}" "$url" --max-time 5)
+              if [ "$status" -eq 200 ] || [ "$status" -eq 301 ] || [ "$status" -eq 302 ]; then
+                echo "✅ $url"
+              else
+                echo "⚠️ $url (HTTP $status)"
+              fi
+            fi
+          done
+
+      - name: Check setup guide
+        run: |
+          if [ -f "youtube_upload/SETUP_GUIDE.md" ]; then
+            echo "✅ SETUP_GUIDE.md exists"
+          else
+            echo "⚠️ SETUP_GUIDE.md missing"
+          fi
+
+  # ===========================
+  # Job 6: Security Scan
+  # ===========================
+  security:
+    name: 🔒 Security Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for sensitive files
+        run: |
+          echo "Checking for accidentally committed secrets..."
+          if [ -f "youtube_upload/client_secret.json" ]; then
+            echo "❌ client_secret.json found — should be in .gitignore!"
+            exit 1
+          fi
+          if [ -f "youtube_upload/token.json" ]; then
+            echo "❌ token.json found — should be in .gitignore!"
+            exit 1
+          fi
+          echo "✅ No sensitive files found"
+
+      - name: Check .gitignore coverage
+        run: |
+          echo "Verifying .gitignore patterns..."
+          patterns=("client_secret.json" "token.json" "*.mp4" "*.mp3" "__pycache__")
+          for pattern in "${patterns[@]}"; do
+            if grep -q "$pattern" .gitignore; then
+              echo "✅ $pattern"
+            else
+              echo "⚠️ $pattern not in .gitignore"
+            fi
+          done
+
+      - name: Scan for hardcoded secrets
+        run: |
+          echo "Scanning for hardcoded API keys..."
+          if grep -rn "api_key\|secret_key\|password" youtube_upload/*.py --include="*.py" | grep -v "SCOPES\|args\.\|#\|template\|placeholder\|YOUR_"; then
+            echo "⚠️ Possible hardcoded secrets found"
+          else
+            echo "✅ No hardcoded secrets detected"
+          fi
+
+  # ===========================
+  # Summary
+  # ===========================
+  summary:
+    name: 📊 CI Summary
+    runs-on: ubuntu-latest
+    needs: [lint, validate, thumbnail, dry-run, docs, security]
+    if: always()
+    steps:
+      - name: Print summary
+        run: |
+          echo "============================================"
+          echo "  CI/CD PIPELINE SUMMARY"
+          echo "============================================"
+          echo ""
+          echo "Jobs completed:"
+          echo "  🔍 Code Quality:    ${{ needs.lint.result }}"
+          echo "  ✅ Validation:      ${{ needs.validate.result }}"
+          echo "  🖼️  Thumbnail:       ${{ needs.thumbnail.result }}"
+          echo "  🧪 Dry Run:         ${{ needs.dry-run.result }}"
+          echo "  📝 Documentation:   ${{ needs.docs.result }}"
+          echo "  🔒 Security:        ${{ needs.security.result }}"
+          echo ""
+          if [ "${{ needs.validate.result }}" = "success" ] && \
+             [ "${{ needs.security.result }}" = "success" ]; then
+            echo "✅ Core checks passed — ready for deployment"
+          else
+            echo "⚠️ Some checks failed — review before deploying"
+          fi
+          echo "============================================"
